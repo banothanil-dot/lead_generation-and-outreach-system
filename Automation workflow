@@ -1,0 +1,559 @@
+[10:08 pm, 05/06/2026] Anil: 
+[10:12 pm, 05/06/2026] Harshith Cbit IT: {
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Instagram Lead Scrapper",
+        "formDescription": "Get all the leads from instagram directly to airtable ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Who are you looking for?"
+            },
+            {
+              "fieldLabel": "Location?"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "d09a5ca1-ab75-4e83-bf7b-9dabb2b5747b",
+      "name": "On form submission",
+      "webhookId": "0a4f32d3-1fc8-4a8a-8e6d-a753b6ff9927"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?token=apify_api_SOHLi47uyy4uFWtxV3Eqo18IEO9Jp40BHFyV",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"chatGptSearch\": {\n        \"enableChatGpt\": false\n    },\n    \"disableGoogleSearchResults\": false,\n    \"focusOnPaidAds\": false,\n    \"forceExactMatch\": false,\n    \"includeIcons\": false,\n    \"includeUnfilteredResults\": false,\n    \"maxPagesPerQuery\": 1,\n    \"maximumLeadsEnrichmentRecords\": 0,\n    \"mobileResults\": false,\n    \"perplexitySearch\": {\n        \"enablePerplexity\": false,\n        \"returnImages\": false,\n        \"returnRelatedQuestions\": false\n    },\n    \"queries\": \"site:instagram.com + {{ $json['Who are you looking for?'] }} {{ $json['Location?'] }}\",\n    \"resultsPerPage\": 100,\n    \"saveHtml\": false,\n    \"saveHtmlToKeyValueStore\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "81b2851e-0801-4772-8a4e-64f81a976d16",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        -16
+      ],
+      "id": "33fa1100-705c-4d38-af10-72aada8dc719",
+      "name": "Wait",
+      "webhookId": "c87693ee-e4f6-4cdd-8470-533665185cd5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json;\nconst results = data.organicResults || [];\n\nconst output = results.map(result => {\n\n    const name = extractName(result);\n\n    return {\n        name: name, // ✅ replaced platform\n        \n        username: result.channelName || null,\n        profile_url: result.url || null,\n        display_url: result.displayedUrl || null,\n        \n        description: result.description || null,\n        keywords: result.emphasizedKeywords || [],\n        \n        followers: result.followersAmount || null,\n        \n        category: \"Dental Clinic\",\n        services: extractServices(result.description),\n        \n        credibility: {\n            experience: extractExperience(result.description),\n            social_proof: extractSocialProof(result.description)\n        },\n        \n        raw_position: result.position || null\n    };\n\n});\n\n\n// ---- Helper Functions ---- //\n\n// 🔥 Extract creator name smartly\nfunction extractName(result) {\n    \n    // 1. Try emphasized keywords (best source usually)\n    if (result.emphasizedKeywords && result.emphasizedKeywords.length > 0) {\n        return result.emphasizedKeywords[0];\n    }\n\n    // 2. Try from description (before \"|\")\n    if (result.description) {\n        const parts = result.description.split(\"|\");\n        if (parts.length > 0) {\n            return parts[0].trim();\n        }\n    }\n\n    // 3. Fallback to username\n    return result.channelName || null;\n}\n\n\n// Services detection\nfunction extractServices(desc = \"\") {\n    const text = desc.toLowerCase();\n    const services = [];\n\n    if (text.includes(\"implant\")) services.push(\"Dental Implants\");\n    if (text.includes(\"cleaning\")) services.push(\"Teeth Cleaning\");\n    if (text.includes(\"smile\")) services.push(\"Smile Correction\");\n    if (text.includes(\"painless\")) services.push(\"Painless Treatment\");\n    if (text.includes(\"family\")) services.push(\"Family Dentistry\");\n    if (text.includes(\"dental\")) services.push(\"General Dental Care\");\n\n    return services;\n}\n\nfunction extractExperience(desc = \"\") {\n    const match = desc.match(/(\\d+\\+?\\s*yrs? experience)/i);\n    return match ? match[0] : null;\n}\n\nfunction extractSocialProof(desc = \"\") {\n    const match = desc.match(/(\\d+\\+?\\s*(smiles|patients))/i);\n    return match ? match[0] : null;\n}\n\n\n// Final output\nreturn output.map(item => ({ json: item }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        -16
+      ],
+      "id": "a6547ba5-721d-49ff-88b8-a65899fe3352",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appUVruv8ExajVtFk",
+          "mode": "list",
+          "cachedResultName": "Lead Gens",
+          "cachedResultUrl": "https://airtable.com/appUVruv8ExajVtFk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz0NEYi8XUK6SZw",
+          "mode": "list",
+          "cachedResultName": "Doctors",
+          "cachedResultUrl": "https://airtable.com/appUVruv8ExajVtFk/tblz0NEYi8XUK6SZw"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.name }}",
+            "username": "={{ $json.username }}",
+            "Handle": "={{ $json.profile_url }}",
+            "Display URL": "={{ $json.display_url }}",
+            "Description": "={{ $json.description }}",
+            "Followers": "={{ $json.followers }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Handle",
+              "displayName": "Handle",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Display URL",
+              "displayName": "Display URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Followers",
+              "displayName": "Followers",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        832,
+        -16
+      ],
+      "id": "6d8711e8-0132-43ee-bdee-461407e95598",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "VDGjLx5sZ5Aets29",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1WF5VOD-o3Xn4tKfBKP6XHKs139nMTBa5Rnql0FTlJwo",
+          "mode": "list",
+          "cachedResultName": "Lead List",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WF5VOD-o3Xn4tKfBKP6XHKs139nMTBa5Rnql0FTlJwo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WF5VOD-o3Xn4tKfBKP6XHKs139nMTBa5Rnql0FTlJwo/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        192
+      ],
+      "id": "0419c1a8-39b5-4a0c-b914-b970b7bcaad7",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "K7iC0OkPu3oCX860",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Name: {{ $json.Name }}\nCompany:{{ $json.Company }}\nWebsite:{{ $json.Website }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert cold email writer with 5 years experience.\nYour job is to generate short, personalised cold emails that propose influencer marketing collaborations to Instagram creators.\nKeep the tone friendly, human, simple, and clear.\nAlways personalise the email using the details provided in the user prompt.\nAvoid generic lines.\nWrite the cold email in 4–5 lines max.\nFocus on how collaboration can help them monetize their audience, grow their brand, and create valuable content together.\nDo not add placeholders or brackets.\nProduce only the final email body with no introduction or explanation.\nAdd signature Best, Harshith"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        192
+      ],
+      "id": "2b695af6-f969-43b2-be7d-9eac12f1ffbd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"subject\": \"subject\",\n  \"body\": \"body\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        400
+      ],
+      "id": "29b38286-1b26-41f5-a535-72be3239023a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get row(s) in sheet').item.json.Email }}",
+        "subject": "={{ $json.output.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.output.body }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Harshith"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        192
+      ],
+      "id": "7f453aa5-cd12-4e6f-b495-8528c7418ff5",
+      "name": "Send a message",
+      "webhookId": "965857a9-786a-4097-8b9c-42190360e0c9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vjaw3MIrUHTxRVAU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1WF5VOD-o3Xn4tKfBKP6XHKs139nMTBa5Rnql0FTlJwo",
+          "mode": "list",
+          "cachedResultName": "Lead List",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WF5VOD-o3Xn4tKfBKP6XHKs139nMTBa5Rnql0FTlJwo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WF5VOD-o3Xn4tKfBKP6XHKs139nMTBa5Rnql0FTlJwo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Get row(s) in sheet').item.json.row_number }}",
+            "Status": "Sent"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        192
+      ],
+      "id": "2929cd63-c7cb-4f64-874a-1d4dfd923408",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "K7iC0OkPu3oCX860",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        192
+      ],
+      "id": "175048fc-2127-4eb3-983f-0b68729dd6f3",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        400
+      ],
+      "id": "e4e1f2ca-acc8-44e9-8b33-8b9f66b6cb93",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "soIuRa3fkOJRznZ7",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        []
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9ea5977314c2310314f9c8ec4c7cdc4436641c4447532c7de493f10b68badd5d"
+  }
+}
